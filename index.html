@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎉 You're Invited!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f5c842;
+      --pink: #ff6eb4;
+      --purple: #a855f7;
+      --dark: #0e0a1f;
+      --card: rgba(255,255,255,0.06);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--dark);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── STARFIELD ── */
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.9; } }
+
+    /* ── BALLOONS ── */
+    .balloons {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .balloon {
+      position: absolute;
+      bottom: -120px;
+      width: 50px;
+      height: 62px;
+      border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+      animation: rise var(--rise, 12s) ease-in infinite;
+      opacity: 0.75;
+    }
+    .balloon::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 60px;
+      background: rgba(255,255,255,0.4);
+      margin: 0 auto;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.8; }
+      50%  { transform: translateY(-50vh) translateX(20px) rotate(5deg); }
+      100% { transform: translateY(-110vh) translateX(-10px) rotate(-5deg); opacity: 0; }
+    }
+
+    /* ── CONFETTI ── */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -20px;
+      animation: confettiFall var(--cf, 5s) linear infinite;
+      z-index: 0;
+      opacity: 0.8;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+      text-align: center;
+    }
+
+    /* ── HEADER ── */
+    .ribbon {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 24px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+
+    h1.main-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--pink) 50%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      animation: fadeDown 0.8s ease both;
+    }
+    .age-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold), #ff9a3c);
+      color: var(--dark);
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 700;
+      padding: 4px 28px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+      animation: fadeDown 0.9s ease both;
+    }
+    .subtitle {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 1px;
+      margin-bottom: 48px;
+      animation: fadeDown 1s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity:0; transform:translateY(-20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto 48px;
+      max-width: 300px;
+    }
+    .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .divider-icon { font-size: 1.4rem; }
+
+    /* ── CARDS ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 28px 20px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: fadeUp 0.8s ease both;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(168,85,247,0.25);
+    }
+    .card-icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .card-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .card-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(30px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    /* ── COUNTDOWN ── */
+    .countdown-section {
+      margin-bottom: 48px;
+      animation: fadeUp 0.9s ease 0.5s both;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .countdown-box {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 18px 24px;
+      min-width: 80px;
+      backdrop-filter: blur(12px);
+    }
+    .countdown-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .countdown-label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-top: 4px;
+    }
+
+    /* ── RSVP ── */
+    .rsvp-section {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px;
+      padding: 48px 36px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 48px;
+      animation: fadeUp 0.9s ease 0.6s both;
+    }
+    .rsvp-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .rsvp-section p {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media(max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+    input, select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.3); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.2);
+    }
+    select option { background: #1a1035; }
+    textarea { resize: none; height: 90px; }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 16px 48px;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 30px rgba(168,85,247,0.4);
+    }
+    .btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 40px rgba(168,85,247,0.55);
+    }
+    .btn:active { transform: scale(0.98); }
+
+    /* ── SUCCESS MESSAGE ── */
+    #success-msg {
+      display: none;
+      margin-top: 20px;
+      background: rgba(80,200,120,0.15);
+      border: 1px solid rgba(80,200,120,0.4);
+      border-radius: 14px;
+      padding: 16px 24px;
+      color: #6ef0a0;
+      font-size: 0.95rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      color: rgba(255,255,255,0.25);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    footer span { color: var(--pink); }
+  </style>
+</head>
+<body>
+
+<!-- Stars -->
+<canvas id="stars"></canvas>
+
+<!-- Balloons -->
+<div class="balloons" id="balloons"></div>
+
+<!-- Confetti -->
+<div id="confetti"></div>
+
+<div class="container">
+
+  <div class="ribbon">✨ Special Invitation ✨</div>
+
+  <h1 class="main-title">Yamunas's Birthday!</h1>
+  <div class="age-badge">🎂 Turning 28</div>
+  <p class="subtitle">Join us for an unforgettable night of fun, laughter & celebration</p>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">🎉</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Event Details -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📅</div>
+      <div class="card-label">Date</div>
+      <div class="card-value">Saturday<br>May 10, 2026</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🕖</div>
+      <div class="card-label">Time</div>
+      <div class="card-value">7:00 PM<br>Onwards</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📍</div>
+      <div class="card-label">Venue</div>
+      <div class="card-value">The Grand Hall<br>Downtown</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👗</div>
+      <div class="card-label">Dress Code</div>
+      <div class="card-value">Cocktail Attire<br>or Semi-Formal</div>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown-section">
+    <p class="section-title">⏳ Countdown to the Party</p>
+    <div class="countdown">
+      <div class="countdown-box">
+        <div class="countdown-num" id="cd-days">--</div>
+        <div class="countdown-label">Days</div>
+      </div>
+      <div class="countdown-box">
+        <div class="countdown-num" id="cd-hours">--</div>
+        <div class="countdown-label">Hours</div>
+      </div>
+      <div class="countdown-box">
+        <div class="countdown-num" id="cd-mins">--</div>
+        <div class="countdown-label">Mins</div>
+      </div>
+      <div class="countdown-box">
+        <div class="countdown-num" id="cd-secs">--</div>
+        <div class="countdown-label">Secs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RSVP Form -->
+  <div class="rsvp-section">
+    <h2>🥂 RSVP Now</h2>
+    <p>Kindly confirm your attendance by <strong style="color:rgba(255,255,255,0.8)">May 1, 2026</strong></p>
+
+    <form id="rsvp-form" onsubmit="submitRSVP(event)">
+      <div class="form-row">
+        <input type="text" placeholder="Your Name *" required />
+        <input type="email" placeholder="Email Address *" required />
+      </div>
+      <div class="form-row">
+        <input type="tel" placeholder="Phone Number" />
+        <select required>
+          <option value="" disabled selected>Will you attend? *</option>
+          <option value="yes">🎉 Yes, I'll be there!</option>
+          <option value="maybe">🤔 Maybe</option>
+          <option value="no">😔 Sorry, can't make it</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input type="number" min="1" max="10" placeholder="Number of Guests" />
+        <input type="text" placeholder="Dietary Restrictions" />
+      </div>
+      <textarea placeholder="Leave a birthday message for Yamuna... 🎂"></textarea>
+      <br />
+      <button class="btn" type="submit">Send RSVP 🎊</button>
+    </form>
+
+    <div id="success-msg">
+      🎉 Woohoo! Your RSVP is confirmed. See you at the party!
+    </div>
+  </div>
+
+  <footer>
+    Made with <span>♥</span> for Yamuna &bull; Please share this invite with friends!
+  </footer>
+</div>
+
+<script>
+  /* ── Stars ── */
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; drawStars(); }
+  function drawStars() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for (let i = 0; i < 180; i++) {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      const r = Math.random() * 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.7 + 0.1})`;
+      ctx.fill();
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  /* ── Balloons ── */
+  const colors = ['#ff6eb4','#a855f7','#f5c842','#6ef0a0','#60a5fa','#fb923c'];
+  const balloonsEl = document.getElementById('balloons');
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.cssText = `
+      left: ${Math.random() * 100}%;
+      background: ${colors[i % colors.length]};
+      --rise: ${8 + Math.random() * 10}s;
+      animation-delay: ${Math.random() * 10}s;
+      width: ${40 + Math.random() * 20}px;
+    `;
+    balloonsEl.appendChild(b);
+  }
+
+  /* ── Confetti ── */
+  const confettiEl = document.getElementById('confetti');
+  const shapes = ['circle','square','rect'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const size = 6 + Math.random() * 8;
+    c.style.cssText = `
+      left: ${Math.random() * 100}%;
+      background: ${color};
+      width: ${shape === 'rect' ? size * 2 : size}px;
+      height: ${size}px;
+      border-radius: ${shape === 'circle' ? '50%' : '2px'};
+      --cf: ${4 + Math.random() * 6}s;
+      animation-delay: ${Math.random() * 6}s;
+    `;
+    confettiEl.appendChild(c);
+  }
+
+  /* ── Countdown ── */
+  const partyDate = new Date('2026-05-10T19:00:00');
+  function updateCountdown() {
+    const now = new Date();
+    const diff = partyDate - now;
+    if (diff <= 0) {
+      document.getElementById('cd-days').textContent = '🎉';
+      document.getElementById('cd-hours').textContent = '🎉';
+      document.getElementById('cd-mins').textContent = '🎉';
+      document.getElementById('cd-secs').textContent = '🎉';
+      return;
+    }
+    document.getElementById('cd-days').textContent  = String(Math.floor(diff / 86400000)).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0');
+    document.getElementById('cd-mins').textContent  = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+    document.getElementById('cd-secs').textContent  = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  /* ── RSVP Submit ── */
+  function submitRSVP(e) {
+    e.preventDefault();
+    document.getElementById('rsvp-form').style.display = 'none';
+    document.getElementById('success-msg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
